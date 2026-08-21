@@ -1,16 +1,18 @@
-import type { FormPanelProps } from '../../form-panel-types'
-import { ServeSelect, type ServeVariation } from '../serve/serve-select'
+import type { FormPanelProps } from '../../utils/form-panel.types'
+import { ServeSelect } from '../serve/serve-select'
+import type { ServeVariation } from '../serve/serve-select'
 
-export function ServeForm({ form }: FormPanelProps) {
+export function ServeForm({ form, fieldPath }: FormPanelProps) {
   return (
     <div className="flex items-center gap-4 rounded border p-4 pt-8">
       <form.Subscribe
-        selector={({ values }: { values: { variations: ServeVariation[] } }) =>
-          values.variations
+        selector={({ values }: any) =>
+          values.flags?.[Number(fieldPath.match(/\[(\d+)\]/)?.[1] ?? 0)]
+            ?.variations ?? []
         }
       >
         {(variations: ServeVariation[]) => (
-          <form.Field name="defaultRuleType">
+          <form.Field name={`${fieldPath}.defaultRuleType`}>
             {(field: any) => (
               <ServeSelect
                 field={field}
@@ -27,12 +29,12 @@ export function ServeForm({ form }: FormPanelProps) {
   )
 }
 
-function DefaultForm({ form }: FormPanelProps) {
+function DefaultForm({ form, fieldPath }: FormPanelProps) {
   return (
     <div>
       <span className="text-xl font-bold">Default</span>
       <div className="mt-4">
-        <ServeForm form={form} />
+        <ServeForm form={form} fieldPath={fieldPath} />
       </div>
     </div>
   )

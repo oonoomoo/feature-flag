@@ -3,7 +3,7 @@ import { buildPreview } from './utils/preview-panel.utils'
 import type { PreviewPanelValues } from './utils/preview-panel.utils'
 
 type PreviewPanelProps = {
-  values: PreviewPanelValues
+  values: PreviewPanelValues[]
 }
 
 export function PreviewPanel({ values }: PreviewPanelProps) {

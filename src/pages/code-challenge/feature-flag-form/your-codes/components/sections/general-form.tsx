@@ -1,15 +1,13 @@
 import { FieldLabel } from '#/components/ui/field-label'
 import { FormInput } from '#/pages/code-challenge/feature-flag-form/your-codes/components/fields/form-input'
-import {
-  FormSelect,
-  type SelectOption,
-} from '#/pages/code-challenge/feature-flag-form/your-codes/components/fields/form-select'
+import { FormSelect } from '#/pages/code-challenge/feature-flag-form/your-codes/components/fields/form-select'
+import type { SelectOption } from '#/pages/code-challenge/feature-flag-form/your-codes/components/fields/form-select'
 import { Switch } from '#/components/ui/switch'
 import { Binary, Braces, CheckSquare, Text } from 'lucide-react'
-import { type FormPanelProps } from '../../form-panel-types'
-import { formSchema } from '../../form-schema'
+import type { FormPanelProps } from '../../utils/form-panel.types'
+import { formSchema } from '../../utils/form-schema'
 
-function GeneralForm({ form }: FormPanelProps) {
+function GeneralForm({ form, fieldPath }: FormPanelProps) {
   const flagTypes = [
     { value: 'boolean', label: 'boolean', icon: CheckSquare },
     { value: 'string', label: 'string', icon: Text },
@@ -21,7 +19,7 @@ function GeneralForm({ form }: FormPanelProps) {
     <section className="space-y-4">
       <div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_auto_auto]">
         <form.Field
-          name="flagName"
+          name={`${fieldPath}.flagName`}
           validators={{
             onChange: formSchema.shape.flagName,
           }}
@@ -38,7 +36,7 @@ function GeneralForm({ form }: FormPanelProps) {
           }}
         </form.Field>
 
-        <form.Field name="disable">
+        <form.Field name={`${fieldPath}.disable`}>
           {(field: any) => (
             <div className="flex items-center gap-4 pb-1">
               <FieldLabel
@@ -58,7 +56,7 @@ function GeneralForm({ form }: FormPanelProps) {
           )}
         </form.Field>
 
-        <form.Field name="trackEvents">
+        <form.Field name={`${fieldPath}.trackEvents`}>
           {(field: any) => (
             <div className="flex items-center gap-4 pb-1">
               <FieldLabel
@@ -80,7 +78,7 @@ function GeneralForm({ form }: FormPanelProps) {
       </div>
 
       <div className="flex items-start gap-8">
-        <form.Field name="flagType">
+        <form.Field name={`${fieldPath}.flagType`}>
           {(field: any) => (
             <FormSelect
               field={field}
@@ -90,9 +88,10 @@ function GeneralForm({ form }: FormPanelProps) {
               onValueChange={(value: string) => {
                 field.handleChange(value)
 
-                const variations = form.state.values.variations ?? []
+                const variations =
+                  form.getFieldValue(`${fieldPath}.variations`) ?? []
                 form.setFieldValue(
-                  'variations',
+                  `${fieldPath}.variations`,
                   variations.map((variation: any) => {
                     if (value === 'boolean') {
                       if (typeof variation.flagValue === 'boolean') {
@@ -152,7 +151,7 @@ function GeneralForm({ form }: FormPanelProps) {
           )}
         </form.Field>
 
-        <form.Field name="version">
+        <form.Field name={`${fieldPath}.version`}>
           {(field: any) => (
             <FormInput
               field={field}

@@ -1,14 +1,14 @@
-import type { FormPanelProps } from '../../form-panel-types'
+import type { FormPanelProps } from '../../utils/form-panel.types'
 import { FieldGroup } from '#/components/ui/field'
 import { FormInput } from '#/pages/code-challenge/feature-flag-form/your-codes/components/fields/form-input'
 import { Button } from '#/components/ui/button'
 import { Minus, Plus } from 'lucide-react'
 
-function MetadataForm({ form }: FormPanelProps) {
+function MetadataForm({ form, fieldPath }: FormPanelProps) {
   return (
     <div>
       <span className="text-xl font-bold">Metadata</span>
-      <form.Field name="metadata" mode="array">
+      <form.Field name={`${fieldPath}.metadata`} mode="array">
         {(field: any) => (
           <FieldGroup className="grid max-w-sm grid-cols-2 gap-4">
             {field.state.value.map((_: unknown, index: number) => (
@@ -16,7 +16,7 @@ function MetadataForm({ form }: FormPanelProps) {
                 key={index}
                 className="col-span-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-1 mt-2"
               >
-                <form.Field name={`metadata[${index}].key`}>
+                <form.Field name={`${fieldPath}.metadata[${index}].key`}>
                   {(subField: any) => {
                     return (
                       <FormInput
@@ -27,7 +27,7 @@ function MetadataForm({ form }: FormPanelProps) {
                     )
                   }}
                 </form.Field>
-                <form.Field name={`metadata[${index}].value`}>
+                <form.Field name={`${fieldPath}.metadata[${index}].value`}>
                   {(subField: any) => {
                     return (
                       <FormInput
@@ -58,7 +58,7 @@ function MetadataForm({ form }: FormPanelProps) {
             <Button
               type="button"
               aria-label="Add variation"
-              onClick={() => field.pushValue({ name: '', flagValue: '' })}
+              onClick={() => field.pushValue({ key: '', value: '' })}
               className="col-span-2 size-7 rounded-full bg-teal-500 p-0 text-teal-900 hover:bg-teal-200"
             >
               <Plus className="text-white" />

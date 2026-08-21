@@ -58,7 +58,7 @@ const toNumber = (value: number | string | undefined, fallback: number) =>
 
 const quoteQueryValue = (value: string) => `"${value.replaceAll('"', '\\"')}"`
 
-export function buildPreview(values: PreviewPanelValues) {
+function buildPreviewForFlag(values: PreviewPanelValues) {
   const variationNames = values.variations.map((variation) => variation.name)
   const firstVariation = variationNames[0] || 'Variation_1'
   const progressiveRollout = values.defaultRule.progressiveRollout
@@ -178,4 +178,8 @@ export function buildPreview(values: PreviewPanelValues) {
       defaultRule,
     },
   }
+}
+
+export function buildPreview(values: PreviewPanelValues[]) {
+  return values.map(buildPreviewForFlag)
 }

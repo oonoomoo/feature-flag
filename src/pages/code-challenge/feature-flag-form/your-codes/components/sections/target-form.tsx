@@ -3,9 +3,10 @@ import { Button } from '#/components/ui/button'
 import { FieldGroup } from '#/components/ui/field'
 import { GripVertical, Minus, Plus, X } from 'lucide-react'
 import { FormInput } from '../fields/form-input'
-import type { FormPanelProps } from '../../form-panel-types'
-import { ServeSelect, type ServeVariation } from '../serve/serve-select'
-import { targetingSchema } from '../../form-schema'
+import type { FormPanelProps } from '../../utils/form-panel.types'
+import { ServeSelect } from '../serve/serve-select'
+import type { ServeVariation } from '../serve/serve-select'
+import { targetingSchema } from '../../utils/form-schema'
 
 const operatorOptions = [
   { value: 'eq', label: 'Equals To' },
@@ -53,20 +54,19 @@ const newTargetingRule = (variation = 'Variation_1') => {
   }
 }
 
-function TargetForm({ form }: FormPanelProps) {
+function TargetForm({ form, fieldPath }: FormPanelProps) {
   return (
     <div>
       <span className="text-xl font-bold">Target specific users</span>
 
-      <form.Field name="targeting" mode="array">
+      <form.Field name={`${fieldPath}.targeting`} mode="array">
         {(field: any) => (
           <FieldGroup className="mt-4">
             <form.Subscribe
-              selector={({
-                values,
-              }: {
-                values: { variations: ServeVariation[] }
-              }) => values.variations}
+              selector={({ values }: any) =>
+                values.flags?.[Number(fieldPath.match(/\[(\d+)\]/)?.[1] ?? 0)]
+                  ?.variations ?? []
+              }
             >
               {(variations: ServeVariation[]) => {
                 const firstVariation =
@@ -83,7 +83,7 @@ function TargetForm({ form }: FormPanelProps) {
                       <div key={index} className="flex items-center gap-2">
                         <div className="rounded border border-teal-400 bg-neutral-800 p-4 pt-6">
                           <form.Field
-                            name={`targeting[${index}].name`}
+                            name={`${fieldPath}.targeting[${index}].name`}
                             validators={{
                               onChange: targetingSchema.shape.name,
                             }}
@@ -99,14 +99,14 @@ function TargetForm({ form }: FormPanelProps) {
                           </form.Field>
 
                           <form.Field
-                            name={`targeting[${index}].rules`}
+                            name={`${fieldPath}.targeting[${index}].rules`}
                             mode="array"
                           >
                             {(rulesField: any) => (
                               <div className="mt-2 rounded border border-slate-400 bg-neutral-700/40 p-2">
                                 <div className="mb-2 flex flex-wrap items-center gap-2">
                                   <form.Field
-                                    name={`targeting[${index}].combinator`}
+                                    name={`${fieldPath}.targeting[${index}].combinator`}
                                   >
                                     {(combinatorField: any) => (
                                       <FormSelect
@@ -145,14 +145,14 @@ function TargetForm({ form }: FormPanelProps) {
                                 </div>
 
                                 {rulesField.state.value.map(
-                                  (_: unknown, ruleIndex: number) => (
+                                  (_rule: unknown, ruleIndex: number) => (
                                     <div
                                       key={ruleIndex}
                                       className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2"
                                     >
                                       <GripVertical className="size-4 text-neutral-300" />
                                       <form.Field
-                                        name={`targeting[${index}].rules[${ruleIndex}].field`}
+                                        name={`${fieldPath}.targeting[${index}].rules[${ruleIndex}].field`}
                                       >
                                         {(subField: any) => (
                                           <FormInput
@@ -164,7 +164,7 @@ function TargetForm({ form }: FormPanelProps) {
                                         )}
                                       </form.Field>
                                       <form.Field
-                                        name={`targeting[${index}].rules[${ruleIndex}].operator`}
+                                        name={`${fieldPath}.targeting[${index}].rules[${ruleIndex}].operator`}
                                       >
                                         {(subField: any) => (
                                           <FormSelect
@@ -177,7 +177,7 @@ function TargetForm({ form }: FormPanelProps) {
                                         )}
                                       </form.Field>
                                       <form.Field
-                                        name={`targeting[${index}].rules[${ruleIndex}].value`}
+                                        name={`${fieldPath}.targeting[${index}].rules[${ruleIndex}].value`}
                                       >
                                         {(subField: any) => (
                                           <FormInput
@@ -206,13 +206,15 @@ function TargetForm({ form }: FormPanelProps) {
                           </form.Field>
 
                           <div className="mt-4">
-                            <form.Field name={`targeting[${index}].variation`}>
+                            <form.Field
+                              name={`${fieldPath}.targeting[${index}].variation`}
+                            >
                               {(serveField: any) => (
                                 <ServeSelect
                                   field={serveField}
                                   variations={variations}
                                   form={form}
-                                  rulePath={`targeting[${index}]`}
+                                  rulePath={`${fieldPath}.targeting[${index}]`}
                                   label="Serve"
                                   triggerClassName="w-[220px]"
                                 />

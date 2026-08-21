@@ -1,11 +1,11 @@
-import { type FormPanelProps } from '../../form-panel-types'
+import type { FormPanelProps } from '../../utils/form-panel.types'
 import { FormInput } from '#/pages/code-challenge/feature-flag-form/your-codes/components/fields/form-input'
 import { FieldGroup } from '#/components/ui/field'
 import { Button } from '#/components/ui/button'
 import { Minus, Plus } from 'lucide-react'
-import { variationSchema } from '../../form-schema'
+import { variationSchema } from '../../utils/form-schema'
 
-function VariationsForm({ form }: FormPanelProps) {
+function VariationsForm({ form, fieldPath }: FormPanelProps) {
   const parseFlagValue = (flagType: string) => (value: string) => {
     if (flagType === 'number') {
       if (value === '') return value
@@ -25,9 +25,14 @@ function VariationsForm({ form }: FormPanelProps) {
   return (
     <div>
       <span className="text-xl font-bold">Variations</span>
-      <form.Subscribe selector={({ values }: any) => values.flagType}>
+      <form.Subscribe
+        selector={({ values }: any) =>
+          values.flags?.[Number(fieldPath.match(/\[(\d+)\]/)?.[1] ?? 0)]
+            ?.flagType
+        }
+      >
         {(flagType: string) => (
-          <form.Field name="variations" mode="array">
+          <form.Field name={`${fieldPath}.variations`} mode="array">
             {(field: any) => (
               <FieldGroup className="mt-2 gap-4">
                 {field.state.value.map((_: unknown, index: number) => (
@@ -36,7 +41,7 @@ function VariationsForm({ form }: FormPanelProps) {
                     className="col-span-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-1 mt-2 "
                   >
                     <form.Field
-                      name={`variations[${index}].name`}
+                      name={`${fieldPath}.variations[${index}].name`}
                       validators={{
                         onChange: variationSchema.shape.name,
                       }}
@@ -52,7 +57,7 @@ function VariationsForm({ form }: FormPanelProps) {
                       }}
                     </form.Field>
                     <form.Field
-                      name={`variations[${index}].flagValue`}
+                      name={`${fieldPath}.variations[${index}].flagValue`}
                       validators={{
                         onChange: variationSchema.shape.flagValue,
                       }}
